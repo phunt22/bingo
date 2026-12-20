@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bingo</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dauber.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="messages" role="status"><div id="status"></div><div id="feedback"></div></div>
+  <div class="stage">
+    <main class="board" aria-label="Bingo card">
+      <button id="bingo" aria-label="Claim BINGO">
+        <svg viewBox="0 0 500 54" role="img" aria-label="BINGO">
+          <g fill-rule="evenodd">
+            <path d="M13 1H58Q86 1 86 13V17Q86 24 71 26Q88 27 88 36V41Q88 53 61 53H13ZM44 10V22H48Q55 22 55 18V14Q55 10 48 10ZM44 31V44H49Q56 44 56 40V35Q56 31 49 31Z"/>
+            <path d="M134 1H166V53H134Z"/>
+            <path d="M212 53V1H240L261 25V1H288V53H260L239 29V53Z"/>
+            <path d="M388 21H356V14Q356 9 350 9T344 14V40Q344 45 350 45T356 40V34H350V25H388V53H368L364 49Q358 54 344 54Q312 54 312 39V15Q312 0 350 0T388 15Z"/>
+            <path d="M412 15Q412 0 450 0T488 15V39Q488 54 450 54T412 39ZM444 14V40Q444 45 450 45T456 40V14Q456 9 450 9T444 14Z"/>
+          </g>
+        </svg>
+      </button>
+      <div class="grid" id="grid">
+        <div>15</div><div>30</div><div>36</div><div>49</div><div>66</div>
+        <div>7</div><div>27</div><div>31</div><div>52</div><div>70</div>
+        <div>6</div><div>25</div><div class="free">FREE<small>20001</small></div><div>53</div><div>62</div>
+        <div>3</div><div>29</div><div>37</div><div>54</div><div>72</div>
+        <div>4</div><div>26</div><div>38</div><div>56</div><div>73</div>
+      </div>
+      <canvas width="2000" height="2111" aria-hidden="true"></canvas>
+    </main>
+  </div>
+  <footer>
+    <div class="actions">
+      <button id="help" aria-expanded="false" aria-controls="guide">[how to play]</button>
+      <button disabled>[multiplayer (coming soon)]</button>
+    </div>
+    <button id="start">[start game]</button>
+    <div class="options">
+      <button id="settings" aria-expanded="false" aria-controls="panel">[settings]</button>
+      <button disabled>[statistics (coming soon)]</button>
+    </div>
+  </footer>
+  <aside id="guide" hidden aria-label="How to play">
+    <h2>How to play<button aria-label="Close tutorial">[close]</button></h2>
+    <button data-target="start">Start game</button>
+    <button data-target="grid">Click to daub</button>
+    <button data-target="bingo">When you have the pattern, press BINGO to win</button>
+  </aside>
+  <div id="outline" hidden></div>
+  <aside id="panel" hidden aria-label="Settings">
+    <h2>Settings<button aria-label="Close settings">[close]</button></h2>
+    <label>Game mode
+      <select id="mode">
+        <option value="line">One line</option>
+        <option value="corners">Four corners</option>
+        <option value="full">Blackout</option>
+      </select>
+    </label>
+    <p id="rule"></p>
+    <label>Voice calls<input type="checkbox" id="sound" checked></label>
+    <label>Call numbers as text<input type="checkbox" id="textCalls"></label>
+    <label for="speed">Time between calls <span id="seconds"></span></label>
+    <input type="range" aria-label="Time between calls in seconds" id="speed" min="2" max="15" value="5">
+    <label>Board color<input type="color" value="#0865c4" aria-label="Change board color"></label>
+    <div class="tools">
+      <button id="clear">[clear ink]</button>
+      <button id="newBoard">[new board]</button>
+    </div>
+  </aside>
+
+  <output hidden>Press a square to check pressure · P to hide</output>
+</body>
+</html>
