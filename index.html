@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bingo</title>
+  <script>
+    // The portfolio embeds this page. Send direct visitors to the project URL.
+    if (window === window.top && location.hostname === 'wunt.dev' && location.pathname.startsWith('/bingo/')) {
+      location.replace('/projects/bingo/' + location.search + location.hash);
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
   <script defer src="dauber.js"></script>
   <script defer src="game.js"></script>
