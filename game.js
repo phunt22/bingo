@@ -6,6 +6,7 @@
   const speech = window.speechSynthesis;
   const cells = [...grid.children];
   const called = new Set();
+  let feedbackSeen = false;
   let running = false, timer, messageTimer, current = '', deck = [], utterance;
   const rules = {
     line: 'Complete any row, column or diagonal.',
@@ -29,20 +30,39 @@
       else cell.textContent = columns[index % 5].pop();
     });
     clearInk();
-    feedback.textContent = "";
+    clearFeedback();
+    clearWin();
     closePanels();
     showCall();
   }
 
-  // Only a claim reads the called numbers. The ink is purely visual.
-  function hasBingo() {
-    const hit = i => i === 12 || called.has(Number(cells[i].textContent));
-    if (mode.value === 'corners') return [0, 4, 20, 24].every(hit);
-    if (mode.value === 'full') return cells.every((_, i) => hit(i));
+  // Claims are judged on the called numbers. The ink is purely visual.
+  function patterns() {
+    if (mode.value === 'corners') return [[0, 4, 20, 24]];
+    if (mode.value === 'full') return [cells.map((_, i) => i)];
     const indexes = [0, 1, 2, 3, 4];
-    return indexes.some(i => indexes.every(j => hit(i * 5 + j)) ||
-                             indexes.every(j => hit(i + j * 5))) ||
-      indexes.every(i => hit(i * 6)) || indexes.every(i => hit(4 + i * 4));
+    return [
+      ...indexes.map(i => indexes.map(j => i * 5 + j)),
+      ...indexes.map(i => indexes.map(j => i + j * 5)),
+      indexes.map(i => i * 6),
+      indexes.map(i => 4 + i * 4)
+    ];
+  }
+
+  function winningSquares() {
+    const hit = i => i === 12 || called.has(Number(cells[i].textContent));
+    return [...new Set(patterns().filter(squares => squares.every(hit)).flat())];
+  }
+
+  function clearFeedback() {
+    clearTimeout(messageTimer);
+    feedbackSeen = false;
+    feedback.textContent = '';
+  }
+  function clearWin() {
+    stopConfetti();
+    hideRejection();
+    cells.forEach(cell => cell.classList.remove('winning'));
   }
 
   function showCall() {
@@ -74,6 +94,7 @@
   }
 
   function callNext() {
+    if (feedbackSeen) clearFeedback();
     const number = deck.pop();
     const letter = 'BINGO'[Math.floor((number - 1) / 15)];
     called.add(number);
@@ -86,14 +107,14 @@
   function setRunning(active, message = '') {
     running = active;
     clearTimeout(timer);
-    clearTimeout(messageTimer);
+    clearFeedback();
+    clearWin();
     silence();
     mode.disabled = running;
     el('newBoard').disabled = running;
     el('newBoard').title = running ? 'Stop the game to change boards' : '';
     start.classList.toggle('running', running);
     start.textContent = running ? '[stop game]' : '[start game]';
-    feedback.textContent = '';
     status.textContent = message;
     if (running) {
       deck = shuffle(75);
@@ -107,16 +128,24 @@
   };
   el('bingo').onclick = () => {
     closePanels();
-    if (running && hasBingo()) {
-      setRunning(false, 'BINGO! You won in ' + called.size + ' calls.');
-      return;
-    }
     if (!running && status.textContent) return;
-    clearTimeout(messageTimer);
-    feedback.textContent = running
-      ? 'Wrong call. You don’t have bingo yet.'
-      : 'Start a game before calling BINGO.';
-    messageTimer = setTimeout(() => { feedback.textContent = ''; }, 3200);
+    clearFeedback();
+    if (running) {
+      const winning = winningSquares();
+      if (winning.length) {
+        setRunning(false, 'BINGO! You won in ' + called.size + ' calls.');
+        winning.forEach(i => cells[i].classList.add('winning'));
+        celebrate(winning.map(i => cells[i]));
+        return;
+      }
+      feedback.textContent = 'Wrong! You don’t have bingo.';
+      rejectClaim();
+    } else feedback.textContent = 'Start a game before calling BINGO.';
+    // Show the message for at least 3.2 seconds, then let the next call clear it.
+    messageTimer = setTimeout(() => {
+      if (running && deck.length) feedbackSeen = true;
+      else clearFeedback();
+    }, 3200);
   };
 
   function syncAudio() {

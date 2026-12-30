@@ -45,7 +45,7 @@ body {
   color: white;
 }
 
-#bingo svg { display: block; width: 100%; fill: currentColor; }
+#bingo svg { overflow: visible; display: block; width: 100%; fill: currentColor; }
 .grid {
   position: relative;
   cursor: crosshair;
@@ -198,3 +198,34 @@ input[type=checkbox] {
   background: white;
 }
 input[type=checkbox]:checked { background: black; box-shadow: inset 0 0 0 3px white; }
+
+
+.grid > .winning { background: #ffe14d; }
+#reject {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  padding: 2cqw 4cqw;
+  transform: rotate(-14deg);
+  border: 1.6cqw solid;
+  background: #fcfaf4;
+  color: #d3201a;
+  font-size: 17cqw;
+  font-weight: 700;
+  line-height: .95;
+  text-align: center;
+  pointer-events: none;
+}
+#reject[hidden] { display: none; }
+#confetti {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 4;
+  pointer-events: none;
+  mix-blend-mode: normal;
+}
