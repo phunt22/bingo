@@ -117,6 +117,7 @@
     start.textContent = running ? '[stop game]' : '[start game]';
     status.textContent = message;
     if (running) {
+      clearInk();
       deck = shuffle(75);
       called.clear();
       callNext();
